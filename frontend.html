@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Netflix Clone</title>
+  <style>
+    :root {
+      --bg-color: #141414;
+      --card-bg: #181818;
+      --accent-red: #E50914;
+      --text-main: #FFFFFF;
+      --text-muted: #AAAAAA;
+      --font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: var(--font-family);
+      overflow-x: hidden;
+      line-height: 1.4;
+    }
+
+    /* --- Navigation Bar --- */
+    .navbar {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      height: 68px;
+      padding: 0 4%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 1000;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0) 100%);
+      transition: background-color 0.4s ease;
+    }
+
+    .navbar.scrolled {
+      background-color: var(--bg-color);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+    }
+
+    .logo {
+      color: var(--accent-red);
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 20px;
+    }
+
+    .nav-links a {
+      color: #E5E5E5;
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--text-main);
+      font-weight: bold;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      background: rgba(0, 0, 0, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      color: var(--text-main);
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      outline: none;
+      width: 200px;
+      transition: width 0.3s ease;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 4px;
+      background: #E50914;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    /* --- Hero Banner --- */
+    .hero {
+      position: relative;
+      height: 80vh;
+      background-size: cover;
+      background-position: center center;
+      display: flex;
+      align-items: center;
+      padding: 0 4%;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(77deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0) 85%),
+                  linear-gradient(0deg, var(--bg-color) 0%, rgba(20, 20, 20, 0) 30%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 10;
+      max-width: 600px;
+    }
+
+    .hero-title {
+      font-size: 3rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
+    }
+
+    .hero-overview {
+      font-size: 1rem;
+      margin-bottom: 20px;
+      color: #E5E5E5;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 10px 24px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color 0.2s, transform 0.2s;
+    }
+
+    .btn:hover {
+      transform: scale(1.03);
+    }
+
+    .btn-play {
+      background-color: var(--text-main);
+      color: #000;
+    }
+
+    .btn-play:hover {
+      background-color: rgba(255, 255, 255, 0.75);
+    }
+
+    .btn-info {
+      background-color: rgba(109, 109, 110, 0.7);
+      color: var(--text-main);
+    }
+
+    .btn-info:hover {
+      background-color: rgba(109, 109, 110, 0.4);
+    }
+
+    /* --- Movie Rows --- */
+    .main-container {
+      margin-top: -80px;
+      position: relative;
+      z-index: 20;
+      padding-bottom: 40px;
+    }
+
+    .row {
+      margin-bottom: 40px;
+      padding: 0 4%;
+    }
+
+    .row-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #E5E5E5;
+    }
+
+    .row-posters {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      padding: 10px 0;
+    }
+
+    .row-posters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .poster-card {
+      position: relative;
+      flex: 0 0 auto;
+      width: 200px;
+      height: 300px;
+      border-radius: 4px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      background-color: var(--card-bg);
+    }
+
+    .poster-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .poster-card:hover {
+      transform: scale(1.08);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.8);
+      z-index: 30;
+    }
+
+    .poster-info {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.9) 100%);
+      padding: 12px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .poster-card:hover .poster-info {
+      opacity: 1;
+    }
+
+    .poster-title {
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    .poster-meta {
+      font-size: 0.75rem;
+      color: #46d369;
+      margin-top: 4px;
+    }
+
+    /* --- Video Preview Modal --- */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.8);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background-color: var(--card-bg);
+      width: 100%;
+      max-width: 750px;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.9);
+      animation: modalFadeIn 0.3s ease-out;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: #181818;
+      color: var(--text-main);
+      border: 2px solid #fff;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .modal-hero {
+      position: relative;
+      height: 350px;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    .modal-title {
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+    }
+
+    .modal-details {
+      display: flex;
+      gap: 15px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+      color: var(--text-muted);
+    }
+
+    .modal-details .match {
+      color: #46d369;
+      font-weight: bold;
+    }
+
+    .modal-description {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #E5E5E5;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero-title { font-size: 2rem; }
+      .poster-card { width: 140px; height: 210px; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-left">
+      <div class="logo">NETFLIX</div>
+      <ul class="nav-links">
+        <li><a href="#" class="active">Home</a></li>
+        <li><a href="#">TV Shows</a></li>
+        <li><a href="#">Movies</a></li>
+        <li><a href="#">New & Popular</a></li>
+        <li><a href="#">My List</a></li>
+      </ul>
+    </div>
+    <div class="nav-right">
+      <div class="search-box">
+        <input type="text" id="searchInput" class="search-input" placeholder="Titles, genres..." oninput="handleSearch(this.value)">
+      </div>
+      <div class="avatar">N</div>
+    </div>
+  </nav>
+
+  <!-- Hero Banner -->
+  <header class="hero" id="heroBanner">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1 class="hero-title" id="heroTitle">Loading...</h1>
+      <p class="hero-overview" id="heroOverview"></p>
+      <div class="hero-buttons">
+        <button class="btn btn-play" onclick="openHeroModal()">▶ Play</button>
+        <button class="btn btn-info" onclick="openHeroModal()">ⓘ More Info</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Content Rows -->
+  <main class="main-container" id="rowsContainer"></main>
+
+  <!-- Detail Modal -->
+  <div class="modal" id="movieModal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="modal-hero" id="modalHero"></div>
+      <div class="modal-body">
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <div class="modal-details">
+          <span class="match" id="modalMatch">98% Match</span>
+          <span id="modalYear">2024</span>
+          <span id="modalRating">HD</span>
+        </div>
+        <p class="modal-description" id="modalDesc"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Mock Movie Data ---
+    const catalog = [
+      {
+        id: 1,
+        title: "Dune: Part Two",
+        category: "Trending Now",
+        match: "99% Match",
+        year: "2024",
+        overview: "Paul Atreides unites with Chani and the Fremen while seeking revenge against the conspirators who destroyed his family.",
+        image: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: 2,
+        title: "Cyberpunk Odyssey",
+        category: "Trending Now",
+        match: "95% Match",
+        year: "2023",
+        overview: "In a neon-drenched metropolis, a mercenary hacker uncovers a corporate conspiracy that threatens human consciousness.",
+        image: "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: 3,
+        title: "Deep Cosmos",
+        category: "Trending Now",
+        match: "97% Match",
+        year: "2024",
+        overview: "A team of deep-space explorers travels through an unstable wormhole to investigate signals from an ancient civilization.",
+        image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: 4,
+        title: "The Silent Forest",
+        category: "Action & Thrillers",
+        match: "91% Match",
+        year: "2022",
+        overview: "A ranger isolated in a remote wilderness must outwit a group of rogue operatives searching for hidden cargo.",
+        image: "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: 5,
+        title: "Urban Horizon",
+        category: "Action & Thrillers",
+        match: "94% Match",
+        year: "2023",
+        overview: "An undercover detective races against time through the underworld to stop a catastrophic syndicate operation.",
+        image: "https://images.unsplash.com/photo-1477959858617-67f30ac4ce78?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: 6,
+        title: "Neon Nights",
+        category: "Sci-Fi Favorites",
+        match: "96% Match",
+        year: "2024",
+        overview: "A street racer becomes embroiled in high-tech corporate espionage after acquiring an experimental AI vehicle.",
+        image: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: 7,
+        title: "Ocean Whisper",
+        category: "Sci-Fi Favorites",
+        match: "89% Match",
+        year: "2021",
+        overview: "Subsea researchers discover an unidentified bioluminescent ecosystem thriving deep within the Mariana Trench.",
+        image: "https://images.unsplash.com/photo-1682687220063-4742bd7fd538?auto=format&fit=crop&w=800&q=80"
+      }
+    ];
+
+    let currentHeroMovie = catalog[0];
+
+    // --- DOM Elements ---
+    const navbar = document.getElementById('navbar');
+    const heroBanner = document.getElementById('heroBanner');
+    const heroTitle = document.getElementById('heroTitle');
+    const heroOverview = document.getElementById('heroOverview');
+    const rowsContainer = document.getElementById('rowsContainer');
+    const modal = document.getElementById('movieModal');
+
+    // --- Initialize UI ---
+    function init() {
+      setupHero(catalog[0]);
+      renderRows(catalog);
+      
+      // Scroll listener for sticky transparent-to-solid navbar
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 50) {
+          navbar.classList.add('scrolled');
+        } else {
+          navbar.classList.remove('scrolled');
+        }
+      });
+    }
+
+    // --- Hero Banner setup ---
+    function setupHero(movie) {
+      currentHeroMovie = movie;
+      heroBanner.style.backgroundImage = `url('${movie.image}')`;
+      heroTitle.innerText = movie.title;
+      heroOverview.innerText = movie.overview;
+    }
+
+    // --- Render Categorized Movie Rows ---
+    function renderRows(movies) {
+      rowsContainer.innerHTML = '';
+
+      // Extract unique categories
+      const categories = [...new Set(movies.map(m => m.category))];
+
+      categories.forEach(category => {
+        const rowMovies = movies.filter(m => m.category === category);
+        if (rowMovies.length === 0) return;
+
+        const row = document.createElement('div');
+        row.className = 'row';
+
+        const title = document.createElement('h2');
+        title.className = 'row-title';
+        title.innerText = category;
+        row.appendChild(title);
+
+        const postersContainer = document.createElement('div');
+        postersContainer.className = 'row-posters';
+
+        rowMovies.forEach(movie => {
+          const card = document.createElement('div');
+          card.className = 'poster-card';
+          card.onclick = () => openModal(movie);
+
+          card.innerHTML = `
+            <img src="${movie.image}" alt="${movie.title}">
+            <div class="poster-info">
+              <div class="poster-title">${movie.title}</div>
+              <div class="poster-meta">${movie.match} • ${movie.year}</div>
+            </div>
+          `;
+          postersContainer.appendChild(card);
+        });
+
+        row.appendChild(postersContainer);
+        rowsContainer.appendChild(row);
+      });
+    }
+
+    // --- Search Handler ---
+    function handleSearch(query) {
+      const filtered = catalog.filter(movie => 
+        movie.title.toLowerCase().includes(query.toLowerCase()) ||
+        movie.category.toLowerCase().includes(query.toLowerCase())
+      );
+      renderRows(filtered);
+    }
+
+    // --- Modal Logic ---
+    function openModal(movie) {
+      document.getElementById('modalHero').style.backgroundImage = `url('${movie.image}')`;
+      document.getElementById('modalTitle').innerText = movie.title;
+      document.getElementById('modalMatch').innerText = movie.match;
+      document.getElementById('modalYear').innerText = movie.year;
+      document.getElementById('modalDesc').innerText = movie.overview;
+      modal.classList.add('active');
+    }
+
+    function openHeroModal() {
+      openModal(currentHeroMovie);
+    }
+
+    function closeModal() {
+      modal.classList.remove('active');
+    }
+
+    // Close modal on outside click
+    window.onclick = function(event) {
+      if (event.target === modal) {
+        closeModal();
+      }
+    };
+
+    // Run Initialization
+    init();
+  </script>
+</body>
+</html>
